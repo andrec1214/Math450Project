@@ -82,21 +82,24 @@ title(sprintf('Peak amplitude  (\\Omega_c = %.2f s^{-1})', Omega_c));
 legend(lbl(1), lbl(2), 'Location', 'north');
 
 % (b), (c) |A| vs T at a few distances
-Xshow = [0 20 50 100];
-shade = [0.75 0.5 0.25 0];
+% X = 0 is black dashed and drawn last so it stays visible where curves overlap
+Xshow  = [20 50 100 0];
+Xcols  = [0.49 0.18 0.56; 0 0.62 0.45; 0.93 0.69 0.13; 0 0 0];  % purple, green, gold, black
+Xstyle = {'-', '-', '-', '--'};
 for m = 1:2
     subplot(2, 2, 1 + m); hold on;
+    h = gobjects(1, numel(Xshow));
     for k = 1:numel(Xshow)
         [~, c] = min(abs(res(m).Xsave - Xshow(k)));
-        plot(res(m).T, res(m).A(:, c), 'Color', cols(m,:)*(1-shade(k)) + shade(k), ...
-             'LineWidth', 1.5);
+        h(k) = plot(res(m).T, res(m).A(:, c), Xstyle{k}, 'Color', Xcols(k,:), 'LineWidth', 2);
     end
     hold off; grid on; box on;
     xlim([0 res(m).T(end)]);
     xlabel('T (s)'); ylabel('|A| (m)');
     title(['|A| vs T,  ' lbl(m)]);
-    legend(arrayfun(@(x) sprintf('X = %d m', x), Xshow, 'UniformOutput', false), ...
-           'Location', 'best');
+    order = [4 1 2 3];                 % legend in order X = 0, 20, 50, 100
+    legend(h(order), arrayfun(@(x) sprintf('X = %d m', x), Xshow(order), 'UniformOutput', false), ...
+           'Location', 'southoutside', 'Orientation', 'horizontal');
 end
 
 % (d) Conservation of E
