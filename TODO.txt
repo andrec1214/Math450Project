@@ -14,9 +14,9 @@ OPEN
 
 2. Ask the professor for the tank depth (see check 1 below).
 
-3. Optional: run the test case farther than 20 m (e.g. Xend = 100).
-   At 20 m the Omega = 1 growth is only ~3%. A longer run makes the
-   instability obvious in a figure.
+3. DONE: test case now runs to 100 m (PDF's 20 m marked on the figure).
+   Omega = 1 peak grows 0.033 -> 0.052 m by ~80 m, then comes back down.
+   Omega = 1.2 only oscillates and returns to its start by ~100 m.
 
 CHECKS DONE (worth a sentence or paragraph each in the report)
  Check 1 - measured group velocity (from envelope travel times):

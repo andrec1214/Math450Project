@@ -31,14 +31,15 @@ fprintf('k0 = %.4f 1/m, cg = %.4f m/s, p = %.4f, q = %.4f\n', k0, cg, p, q);
 a0     = 0.03;
 Omegas = [1, 1.2];
 N      = 256;           % T grid points
-Xend   = 20;
+Xpdf   = 20;            % range asked for in the PDF
+Xend   = 100;           % run farther so the difference is easy to see
 dXsave = 0.1;           % save the solution every 0.1 m
 
 % Modulational instability: a small modulation grows only if Omega < Omega_c
 Omega_c = sqrt(2*q*a0^2/p);
 fprintf('Instability cutoff Omega_c = %.3f 1/s\n', Omega_c);
 
-figure('Name', 'Test case');
+res = struct();
 for m = 1:numel(Omegas)
     Omega  = Omegas(m);
     Tfinal = 4*pi/Omega;
@@ -59,21 +60,54 @@ for m = 1:numel(Omegas)
     fprintf('Omega = %.1f: dX = %.5f m, %d steps, max relative E change = %.2e\n', ...
             Omega, dX, nSave*nPer, max(abs(E - E(1))) / E(1));
 
-    subplot(3, 2, m);
-    pcolor(T, Xsave, abs(Asave).'); shading interp; colorbar;
-    xlabel('T (s)'); ylabel('X (m)');
-    title(sprintf('|A(X,T)|,  \\Omega = %.1f s^{-1}', Omega));
-
-    subplot(3, 2, 2 + m);
-    plot(Xsave, max(abs(Asave), [], 1), 'LineWidth', 1.5); grid on;
-    xlabel('X (m)'); ylabel('max_T |A| (m)');
-    title(sprintf('Peak amplitude,  \\Omega = %.1f s^{-1}', Omega));
-
-    subplot(3, 2, 4 + m);
-    plot(Xall, (E - E(1)) / E(1), 'LineWidth', 1.2); grid on;
-    xlabel('X (m)'); ylabel('(E - E_0)/E_0');
-    title('Relative change in E');
+    res(m).T = T;  res(m).Xsave = Xsave;  res(m).Xall = Xall;
+    res(m).A = abs(Asave);  res(m).E = E;
 end
+
+%% Plot: test case
+cols = [0.85 0.33 0.10; 0 0.45 0.74];          % Omega = 1 (orange), 1.2 (blue)
+lbl  = @(m) sprintf('\\Omega = %.1f s^{-1}', Omegas(m));
+figure('Name', 'Test case', 'Position', [100 100 1100 750]);
+
+% (a) Peak amplitude vs X: grows for Omega = 1, oscillates for Omega = 1.2
+subplot(2, 2, 1); hold on;
+for m = 1:2
+    plot(res(m).Xsave, max(res(m).A, [], 1), 'Color', cols(m,:), 'LineWidth', 1.8);
+end
+xline(Xpdf, 'k--', 'X = 20 m (PDF)', 'LabelVerticalAlignment', 'top', ...
+      'LabelHorizontalAlignment', 'right', 'HandleVisibility', 'off');
+hold off; grid on; box on;
+xlabel('X (m)'); ylabel('max_T |A| (m)');
+title(sprintf('Peak amplitude  (\\Omega_c = %.2f s^{-1})', Omega_c));
+legend(lbl(1), lbl(2), 'Location', 'north');
+
+% (b), (c) |A| vs T at a few distances
+Xshow = [0 20 50 100];
+shade = [0.75 0.5 0.25 0];
+for m = 1:2
+    subplot(2, 2, 1 + m); hold on;
+    for k = 1:numel(Xshow)
+        [~, c] = min(abs(res(m).Xsave - Xshow(k)));
+        plot(res(m).T, res(m).A(:, c), 'Color', cols(m,:)*(1-shade(k)) + shade(k), ...
+             'LineWidth', 1.5);
+    end
+    hold off; grid on; box on;
+    xlim([0 res(m).T(end)]);
+    xlabel('T (s)'); ylabel('|A| (m)');
+    title(['|A| vs T,  ' lbl(m)]);
+    legend(arrayfun(@(x) sprintf('X = %d m', x), Xshow, 'UniformOutput', false), ...
+           'Location', 'best');
+end
+
+% (d) Conservation of E
+subplot(2, 2, 4); hold on;
+for m = 1:2
+    plot(res(m).Xall, (res(m).E - res(m).E(1)) / res(m).E(1), 'Color', cols(m,:));
+end
+hold off; grid on; box on;
+xlabel('X (m)'); ylabel('(E - E_0)/E_0');
+title('Relative change in E');
+legend(lbl(1), lbl(2), 'Location', 'best');
 
 %% =====================================================================
 %  PART 2: EXPERIMENTAL DATA

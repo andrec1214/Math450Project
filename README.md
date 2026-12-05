@@ -34,9 +34,12 @@ For G1: set `fileName = 'G1.DAT'` in the first script and
 
 ## Results
 
-- **Test case:** instability cutoff Omega_c ≈ 1.073 s⁻¹. Omega = 1 is unstable
-  (modulation grows); Omega = 1.2 is stable (modulation oscillates).
-  E is conserved to ~1e-16.
+- **Test case:** instability cutoff Omega_c ≈ 1.073 s⁻¹. Omega = 1 is unstable:
+  the peak grows from 0.033 to 0.034 m by X = 20 m and to 0.052 m by ~80 m,
+  then starts to come back down. Omega = 1.2 is stable: the modulation only
+  oscillates (it flips and returns to its starting shape by ~100 m). Run to
+  100 m so the difference is visible; the PDF's 20 m range is marked.
+  E is conserved to ~1e-14.
 - **Experiment** (means over probes 2–20):
 
   | | VA1_001 | G1 |
@@ -58,6 +61,6 @@ For G1: set `fileName = 'G1.DAT'` in the first script and
 |---|---|
 | `<data>_waterfall.png` | Stacked time series of all probes |
 | `<data>_probe21_envelope.png` | Probe 21 signal with both envelopes (initial condition) |
-| `test_case.png` | \|A(X,T)\|, peak amplitude, and E conservation for Omega = 1 and 1.2 |
+| `test_case.png` | Peak amplitude vs X, \|A\| vs T at X = 0, 20, 50, 100 m, and E conservation for Omega = 1 and 1.2 |
 | `<data>_nls_vs_measured.png` | NLS vs measured \|A\| at probes 21, 16, 11, 5, 1 |
 | `<data>_E_conservation.png` | Relative change in E during the experimental run |
