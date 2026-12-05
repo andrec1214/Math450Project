@@ -19,7 +19,10 @@ p = gamma1 / cg^3;
 q = gamma2 / cg;
 
 %% ===================== VA1 DATA =====================================
-S = load('envelope_VA1.mat');       % time, X, probeNums, A (from envelope.m)
+if ~isfile('envelope_VA1.mat')      % made by envelope.m
+    run('envelope.m');
+end
+S = load('envelope_VA1.mat');       % time, X, probeNums, A
 
 % Initial condition: envelope at probe 21 over a ~100 s window, dT = 0.1 s.
 % The window end is chosen so f(T) nearly matches at both ends (periodic T).
