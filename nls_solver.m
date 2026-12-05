@@ -4,7 +4,7 @@
 % A_TT: central difference on a periodic T grid.
 % X:    RK4 on the resulting system  dA/dX = i*(p*A_TT + q*|A|^2*A).
 %
-% Part 1: test case from the PDF.  Part 2: VA1 data (run envelope.m first).
+% Compares the NLS with the VA1 data (run envelope.m first).
 
 clear; close all;
 
@@ -18,65 +18,7 @@ gamma2 = -omega0*k0^2 / 2;
 p = gamma1 / cg^3;
 q = gamma2 / cg;
 
-%% ===================== PART 1: TEST CASE ==============================
-% A(0,T) = a0*(1 + 0.1*cos(Omega*T)),  0 <= T < 4*pi/Omega
-% PDF asks for 0 <= X <= 20 m; run to 100 m so the difference is clear.
-a0     = 0.03;
-Omegas = [1, 1.2];
-Xend   = 100;
-Omega_c = sqrt(2*q*a0^2/p);         % modulation grows only if Omega < Omega_c
-fprintf('Instability cutoff Omega_c = %.3f 1/s\n', Omega_c);
-
-for m = 1:2
-    N  = 256;
-    dT = (4*pi/Omegas(m)) / N;
-    T  = (0:N-1)' * dT;             % periodic: T = Tfinal is the same as T = 0
-    A0 = a0 * (1 + 0.1*cos(Omegas(m)*T));
-    [Asave, E, Xsave, Xall] = solveNLS(A0, dT, Xend, 0.1, p, q);
-    tc(m) = struct('T', T, 'A', abs(Asave), 'E', E, 'Xsave', Xsave, 'Xall', Xall);
-    fprintf('Omega = %.1f: max relative change in E = %.1e\n', ...
-            Omegas(m), max(abs(E - E(1))) / E(1));
-end
-
-% Plot
-cols  = [0.85 0.33 0.10; 0 0.45 0.74];
-lbl   = @(m) sprintf('\\Omega = %.1f s^{-1}', Omegas(m));
-Xshow = [0 20 50 100];
-Xcols = [0 0 0; 0.49 0.18 0.56; 0 0.62 0.45; 0.93 0.69 0.13];
-figure('Name', 'Test case', 'Position', [100 100 1100 750]);
-
-subplot(2,2,1); hold on;
-for m = 1:2
-    plot(tc(m).Xsave, max(tc(m).A, [], 1), 'Color', cols(m,:), 'LineWidth', 1.8);
-end
-xline(20, 'k--', 'X = 20 m (PDF)', 'HandleVisibility', 'off');
-hold off; grid on; box on;
-xlabel('X (m)'); ylabel('max_T |A| (m)');
-title(sprintf('Peak amplitude  (\\Omega_c = %.2f s^{-1})', Omega_c));
-legend(lbl(1), lbl(2), 'Location', 'north');
-
-for m = 1:2
-    subplot(2,2,1+m); hold on;
-    for k = numel(Xshow):-1:1       % X = 0 drawn last (dashed, on top)
-        [~, c] = min(abs(tc(m).Xsave - Xshow(k)));
-        style = '-'; if Xshow(k) == 0, style = '--'; end
-        h(k) = plot(tc(m).T, tc(m).A(:,c), style, 'Color', Xcols(k,:), 'LineWidth', 2);
-    end
-    hold off; grid on; box on; xlim([0 tc(m).T(end)]);
-    xlabel('T (s)'); ylabel('|A| (m)'); title(['|A| vs T,  ' lbl(m)]);
-    legend(h, arrayfun(@(x) sprintf('X = %d m', x), Xshow, 'UniformOutput', false), ...
-           'Location', 'southoutside', 'Orientation', 'horizontal');
-end
-
-subplot(2,2,4); hold on;
-for m = 1:2
-    plot(tc(m).Xall, (tc(m).E - tc(m).E(1)) / tc(m).E(1), 'Color', cols(m,:));
-end
-hold off; grid on; box on;
-xlabel('X (m)'); ylabel('(E - E_0)/E_0'); title('Relative change in E');
-legend(lbl(1), lbl(2), 'Location', 'best');
-
-%% ===================== PART 2: VA1 DATA ===============================
+%% ===================== VA1 DATA =====================================
 S = load('envelope_VA1.mat');       % time, X, probeNums, A (from envelope.m)
 
 % Initial condition: envelope at probe 21 over a ~100 s window, dT = 0.1 s.
@@ -96,14 +38,11 @@ fprintf('VA1: window %.1f-%.1f s, max relative change in E = %.1e\n', ...
 % Compare with the measured envelope at each probe. In the moving frame,
 % the probe at distance X sees time T at t = tStart + T + X/cg.
 nP = numel(S.X);
-A_nls = zeros(numel(T), nP);  A_dat = A_nls;  err = zeros(1, nP);
+A_nls = zeros(numel(T), nP);  A_dat = A_nls;
 for j = 1:nP
     A_nls(:,j) = abs(Asave(:, round(S.X(j)/1.2) + 1));
     A_dat(:,j) = interp1(S.time, S.A(:,j), tStart + T + S.X(j)/cg);
-    err(j) = norm(A_nls(:,j) - A_dat(:,j)) / norm(A_dat(:,j));
 end
-fprintf('\n probe   X (m)   relative error\n');
-fprintf(' %5d  %6.1f   %.2f\n', [S.probeNums; S.X; err]);
 
 % Plot: measured vs NLS at a few probes
 show = [21 16 11 5 1];
@@ -113,7 +52,7 @@ for k = 1:numel(show)
     subplot(numel(show), 1, k);
     plot(T, A_dat(:,j), 'k-', T, A_nls(:,j), 'r--', 'LineWidth', 1.2); grid on;
     ylabel('|A| (m)');
-    title(sprintf('Probe %d  (X = %.1f m),  relative error %.2f', show(k), S.X(j), err(j)));
+    title(sprintf('Probe %d  (X = %.1f m)', show(k), S.X(j)));
     if k == 1, legend('Measured', 'NLS', 'Location', 'northeast'); end
 end
 xlabel('T (s)');
