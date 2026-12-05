@@ -23,6 +23,26 @@ time   = time(idx);
 probes = probes(idx, :);
 probes = probes - mean(probes, 1);
 
+%% Envelope from the data points (probe 21)
+% Crests and troughs of the measured signal, with curves through them.
+y  = probes(:,1);
+up = islocalmax(y, 'MinSeparation', 0.6, 'SamplePoints', time);
+lo = islocalmin(y, 'MinSeparation', 0.6, 'SamplePoints', time);
+upperEnv = interp1(time(up), y(up), time, 'pchip', NaN);
+lowerEnv = interp1(time(lo), y(lo), time, 'pchip', NaN);
+
+figure();
+plot(time, y, 'Color', [0.75 0.75 0.75]); hold on;
+plot(time, upperEnv, 'r-', 'LineWidth', 1.5);
+plot(time, lowerEnv, 'b-', 'LineWidth', 1.5);
+plot(time(up), y(up), 'r.', 'MarkerSize', 10);
+plot(time(lo), y(lo), 'b.', 'MarkerSize', 10);
+hold off; grid on;
+xlabel('Time (s)'); ylabel('Elevation (m)');
+title('Probe 21: Envelope Through Crests and Troughs');
+legend('\eta (data)', 'Upper envelope', 'Lower envelope', 'Crests', 'Troughs', ...
+       'Location', 'best');
+
 %% Waterfall (stacked) plot of all probes
 figure();
 s = stackedplot(time, probes);
