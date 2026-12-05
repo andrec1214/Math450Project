@@ -1,5 +1,4 @@
 # MATLAB outputs and autosaves
-envelopes_*.mat
+*.mat
 *.asv
 *.m~
-slprj/

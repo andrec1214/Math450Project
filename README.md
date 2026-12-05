@@ -1,67 +1,32 @@
-# MATH 450 Final Project: NLS Wave Envelope
+# MATH 450 Final Project: NLS Wave Envelope (VA1)
 
-Numerical solution of the nonlinear Schrödinger (NLS) equation for the wave
-envelope A(X, T), compared with wave tank measurements. The assignment is in
-[NLS.pdf](NLS.pdf); the data description is in the screenshot of the
-instructor's post.
+Solves the moving-frame NLS equation from [NLS.pdf](NLS.pdf) and compares it
+with the VA1 wave tank data.
 
-## Files
+## Run (MATLAB)
 
-| File | What it is |
-|---|---|
-| `math450finalproject.m` | Loads probe data, plots the waterfall, extracts the envelope \|A\| at every probe (Hilbert transform and peak/trough average), saves `envelopes_<file>.mat` |
-| `nls_solver.m` | Part 1: test case for Omega = 1 and 1.2 s⁻¹. Part 2: solves the NLS from probe 21 and compares with the measured \|A\| at every probe |
-| `VA1_001.DAT`, `G1.DAT` | Experimental data (all groups use VA1_001; G1 is Group 2's assigned set, IIG1_001) |
-| `figures/` | Output figures (MATLAB R2026b) |
-| `TEST_CASE.pdf` | Writeup of the test case results (Ω = 1 vs 1.2); source in `TEST_CASE.tex` |
-| `TODO.txt` | Open questions and the extra checks we ran |
-
-## How to run
-
-1. Run `math450finalproject.m` (creates `envelopes_VA1_001.mat`).
-2. Run `nls_solver.m`.
-
-For G1: set `fileName = 'G1.DAT'` in the first script and
-`envFile = 'envelopes_G1.mat'` in the solver.
-
-## Method
-
-- **Envelope:** Hilbert transform \|η + iH[η]\|, smoothed over one wave period,
-  cross-checked against the peak/trough average (A⁺ − A⁻)/2. The two agree.
-- **NLS:** moving-frame equation `i A_X + (γ₁/c_g³) A_TT + (γ₂/c_g)|A|²A = 0`,
-  central differences in T with periodic boundaries, RK4 in X at half the
-  stability limit.
-- **Probes:** 1.2 m apart, probe 10 removed (broken).
-
-## Results
-
-- **Test case:** instability cutoff Omega_c ≈ 1.073 s⁻¹. Omega = 1 is unstable:
-  the peak grows from 0.033 to 0.034 m by X = 20 m and to 0.052 m by ~80 m,
-  then starts to come back down. Omega = 1.2 is stable: the modulation only
-  oscillates (it flips and returns to its starting shape by ~100 m). Run to
-  100 m so the difference is visible; the PDF's 20 m range is marked.
-  E is conserved to ~1e-14.
-- **Experiment** (means over probes 2–20):
-
-  | | VA1_001 | G1 |
-  |---|---|---|
-  | Relative RMS error | 0.50 | 0.54 |
-  | Same, after removing the time lag | 0.21 | 0.43 |
-  | Shape correlation | 0.94 | 0.59 |
-  | Peak height ratio (NLS / measured) | 1.05 | 1.01 |
-  | E drift in the solver | 1e-6 | 5e-6 |
-
-  VA1 (a regular modulated wave) matches well; G1 (broader, more irregular)
-  less so, as expected for a narrow-band model. Most of the remaining error is
-  a growing time lag: measured envelopes travel 6–9% faster than deep-water
-  c_g. See `TODO.txt`.
+1. `envelope.m`: loads `VA1_001.DAT` (probe 10 removed), plots the waterfall,
+   and builds the envelope at every probe from the crests and troughs,
+   A = (A⁺ − A⁻)/2. Saves `envelope_VA1.mat`.
+2. `nls_solver.m`: central differences for A_TT (periodic in T), RK4 in X.
+   - Part 1, test case: A(0,T) = a₀[1 + 0.1 cos ΩT] for Ω = 1 and 1.2 s⁻¹.
+   - Part 2, VA1: starts from the probe 21 envelope and compares the NLS with
+     the measured envelope at every probe.
 
 ## Figures
 
-| Figure | Shows |
+| File | Shows |
 |---|---|
-| `<data>_waterfall.png` | Stacked time series of all probes |
-| `<data>_probe21_envelope.png` | Probe 21 signal with both envelopes (initial condition) |
-| `test_case.png` | Peak amplitude vs X, \|A\| vs T at X = 0, 20, 50, 100 m, and E conservation for Omega = 1 and 1.2 |
-| `<data>_nls_vs_measured.png` | NLS vs measured \|A\| at probes 21, 16, 11, 5, 1 |
-| `<data>_E_conservation.png` | Relative change in E during the experimental run |
+| `VA1_waterfall.png` | All probes stacked over time |
+| `VA1_probe21_envelope.png` | Probe 21 data, its crests and troughs, and the envelope |
+| `test_case.png` | Ω = 1 vs 1.2: peak amplitude, \|A\| vs T, conservation of E |
+| `VA1_nls_vs_measured.png` | NLS vs measured \|A\| at probes 21, 16, 11, 5, 1 |
+| `VA1_E_conservation.png` | Relative change in E during the VA1 run |
+
+## Results
+
+- Test case: instability cutoff Ω_c ≈ 1.07 s⁻¹. Ω = 1 grows (unstable);
+  Ω = 1.2 only oscillates (stable). E conserved to ~1e-14.
+- VA1: relative error grows with distance, from 0.11 at probe 20 to 0.84 at
+  probe 1, mostly because the measured wave groups arrive earlier than the NLS
+  predicts. E conserved to ~2e-7.
