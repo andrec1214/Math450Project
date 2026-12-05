@@ -1,0 +1,63 @@
+# MATH 450 Final Project: NLS Wave Envelope
+
+Numerical solution of the nonlinear Schrödinger (NLS) equation for the wave
+envelope A(X, T), compared with wave tank measurements. The assignment is in
+[NLS.pdf](NLS.pdf); the data description is in the screenshot of the
+instructor's post.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `math450finalproject.m` | Loads probe data, plots the waterfall, extracts the envelope \|A\| at every probe (Hilbert transform and peak/trough average), saves `envelopes_<file>.mat` |
+| `nls_solver.m` | Part 1: test case for Omega = 1 and 1.2 s⁻¹. Part 2: solves the NLS from probe 21 and compares with the measured \|A\| at every probe |
+| `VA1_001.DAT`, `G1.DAT` | Experimental data (all groups use VA1_001; G1 is Group 2's assigned set, IIG1_001) |
+| `figures/` | Output figures (MATLAB R2026b) |
+| `TODO.txt` | Open questions and the extra checks we ran |
+
+## How to run
+
+1. Run `math450finalproject.m` (creates `envelopes_VA1_001.mat`).
+2. Run `nls_solver.m`.
+
+For G1: set `fileName = 'G1.DAT'` in the first script and
+`envFile = 'envelopes_G1.mat'` in the solver.
+
+## Method
+
+- **Envelope:** Hilbert transform \|η + iH[η]\|, smoothed over one wave period,
+  cross-checked against the peak/trough average (A⁺ − A⁻)/2. The two agree.
+- **NLS:** moving-frame equation `i A_X + (γ₁/c_g³) A_TT + (γ₂/c_g)|A|²A = 0`,
+  central differences in T with periodic boundaries, RK4 in X at half the
+  stability limit.
+- **Probes:** 1.2 m apart, probe 10 removed (broken).
+
+## Results
+
+- **Test case:** instability cutoff Omega_c ≈ 1.073 s⁻¹. Omega = 1 is unstable
+  (modulation grows); Omega = 1.2 is stable (modulation oscillates).
+  E is conserved to ~1e-16.
+- **Experiment** (means over probes 2–20):
+
+  | | VA1_001 | G1 |
+  |---|---|---|
+  | Relative RMS error | 0.50 | 0.54 |
+  | Same, after removing the time lag | 0.21 | 0.43 |
+  | Shape correlation | 0.94 | 0.59 |
+  | Peak height ratio (NLS / measured) | 1.05 | 1.01 |
+  | E drift in the solver | 1e-6 | 5e-6 |
+
+  VA1 (a regular modulated wave) matches well; G1 (broader, more irregular)
+  less so, as expected for a narrow-band model. Most of the remaining error is
+  a growing time lag: measured envelopes travel 6–9% faster than deep-water
+  c_g. See `TODO.txt`.
+
+## Figures
+
+| Figure | Shows |
+|---|---|
+| `<data>_waterfall.png` | Stacked time series of all probes |
+| `<data>_probe21_envelope.png` | Probe 21 signal with both envelopes (initial condition) |
+| `test_case.png` | \|A(X,T)\|, peak amplitude, and E conservation for Omega = 1 and 1.2 |
+| `<data>_nls_vs_measured.png` | NLS vs measured \|A\| at probes 21, 16, 11, 5, 1 |
+| `<data>_E_conservation.png` | Relative change in E during the experimental run |
