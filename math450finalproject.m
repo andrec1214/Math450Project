@@ -40,7 +40,7 @@ plot(time(lo), y(lo), 'b.', 'MarkerSize', 10);
 hold off; grid on;
 xlabel('Time (s)'); ylabel('Elevation (m)');
 title('Probe 21: Envelope Through Crests and Troughs');
-legend('\eta (true data)', 'Upper envelope', 'Lower envelope', 'Crests', 'Troughs', ...
+legend('True data', 'Upper envelope', 'Lower envelope', 'Crests', 'Troughs', ...
        'Location', 'best');
 
 %% Waterfall (stacked) plot of all probes
@@ -76,7 +76,7 @@ plot(time, A_avg(:,1), 'r--', 'LineWidth', 1.5);
 hold off; grid on;
 xlabel('Time (s)'); ylabel('Elevation (m)');
 title('Probe 21 Envelope');
-legend('\eta (true data)', 'Hilbert', 'Average');
+legend('True data', 'Hilbert', 'Average');
 
 %% Save for nls_solver.m
 [~, baseName] = fileparts(fileName);
