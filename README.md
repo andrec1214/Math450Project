@@ -13,7 +13,7 @@ instructor's post.
 | `nls_solver.m` | Part 1: test case for Omega = 1 and 1.2 s⁻¹. Part 2: solves the NLS from probe 21 and compares with the measured \|A\| at every probe |
 | `VA1_001.DAT`, `G1.DAT` | Experimental data (all groups use VA1_001; G1 is Group 2's assigned set, IIG1_001) |
 | `figures/` | Output figures (MATLAB R2026b) |
-| `TEST_CASE.md` | Writeup of the test case results (Ω = 1 vs 1.2) |
+| `TEST_CASE.pdf` | Writeup of the test case results (Ω = 1 vs 1.2); source in `TEST_CASE.tex` |
 | `TODO.txt` | Open questions and the extra checks we ran |
 
 ## How to run

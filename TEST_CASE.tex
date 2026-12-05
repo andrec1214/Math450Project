@@ -1,0 +1,112 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+\title{MATH 450 Final Project\\[2pt] \large Test Case: $\Omega = 1$ vs.\ $\Omega = 1.2\ \mathrm{s}^{-1}$}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Setup}
+
+The NLS equation in the moving frame is written as
+\[
+  i A_X + p\, A_{TT} + q\, |A|^2 A = 0,
+  \qquad p = \frac{\gamma_1}{c_g^3} \approx -0.102,
+  \qquad q = \frac{\gamma_2}{c_g} \approx -65.2,
+\]
+with the initial condition from the project PDF,
+\[
+  A(0,T) = a_0\bigl[1 + 0.1\cos(\Omega T)\bigr], \qquad a_0 = 0.03\ \mathrm{m},
+  \qquad 0 \le T \le 4\pi/\Omega .
+\]
+The PDF asks for $0 \le X \le 20$~m. We solved to $X = 100$~m so the behavior
+is clear; the first 20~m are identical to a 20~m run.
+
+\section*{The instability cutoff}
+
+A small modulation of frequency $\Omega$ grows only if $\Omega$ is below
+\[
+  \Omega_c = \sqrt{\frac{2\, q\, a_0^2}{p}} \approx 1.073\ \mathrm{s}^{-1}.
+\]
+So $\Omega = 1$ is below the cutoff (unstable), and $\Omega = 1.2$ is above it (stable).
+
+\section*{$\Omega = 1.2$: stable, periodic every $\sim$96~m}
+
+Above the cutoff, the modulation oscillates as $\cos(\kappa X)$, with
+\[
+  \kappa = |p|\,\Omega\sqrt{\Omega^2 - \Omega_c^2} \approx 0.0658\ \mathrm{m}^{-1}.
+\]
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lll}
+\toprule
+Distance & Prediction & Solver \\
+\midrule
+$\pi/(2\kappa) \approx 23.9$ m  & modulation flat                 & flattest at 23.9 m \\
+$\pi/\kappa \approx 47.8$ m     & inverted (peaks $\leftrightarrow$ dips) & most inverted at 47.8 m \\
+$3\pi/(2\kappa) \approx 71.6$ m & flat again                      & flattest at 71.8 m \\
+$2\pi/\kappa \approx 95.5$ m    & back to the starting shape      & returns at 95.7 m \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The full period is about 96~m. The peak-amplitude curve repeats every
+$\sim$48~m, because the largest $|A|$ is the same whether the modulation is
+upright or inverted. The peak never rises above its starting value of 0.033~m.
+
+\section*{$\Omega = 1$: unstable, grows then saturates}
+
+Below the cutoff, the modulation grows at rate
+\[
+  \sigma = |p|\,\Omega\sqrt{\Omega_c^2 - \Omega^2} \approx 0.0396\ \mathrm{m}^{-1},
+\]
+so while it is still small the peak should follow roughly
+$a_0 + 0.1\, a_0 \cosh(\sigma X)$:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lll}
+\toprule
+$X$ & Linear prediction & Solver \\
+\midrule
+20 m  & 0.0340 m & 0.0340 m \\
+50 m  & 0.0411 m & 0.0410 m \\
+100 m & 0.109 m  & 0.046 m \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Linear theory holds up to about 50~m. After that, the nonlinear term stops the
+growth: the peak reaches its maximum of \textbf{0.052~m at $X \approx 81$~m},
+then starts back down. This is the known NLS behavior called
+Fermi--Pasta--Ulam(--Tsingou) recurrence: an unstable modulation grows, peaks,
+and returns toward its starting shape over a longer distance (more than 100~m
+here).
+
+\section*{Figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/test_case.png}
+\caption{Top left: peak amplitude vs.\ $X$ for both $\Omega$ (the PDF's 20~m
+marked). Top right and bottom left: $|A|$ vs.\ $T$ at $X = 0$, 20, 50, 100~m.
+Bottom right: relative change in $E = \int |A|^2\, dT$.}
+\end{figure}
+
+\section*{Answer to the PDF's question}
+
+Yes, there is a major difference. $\Omega = 1$ is below the instability cutoff
+$\Omega_c \approx 1.07\ \mathrm{s}^{-1}$, so its modulation grows (about 30\% by
+the PDF's 20~m, peaking near 0.052~m at $\sim$81~m). $\Omega = 1.2$ is above
+the cutoff, so its modulation only oscillates and returns to its starting shape
+every $\sim$96~m. In both cases $E$ is conserved to rounding error
+(relative change $< 10^{-14}$).
+
+\end{document}
