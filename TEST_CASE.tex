@@ -2,7 +2,6 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath, amssymb}
 \usepackage{booktabs}
-\usepackage{graphicx}
 \usepackage{float}
 \usepackage[hidelinks]{hyperref}
 
@@ -90,15 +89,27 @@ Fermi--Pasta--Ulam(--Tsingou) recurrence: an unstable modulation grows, peaks,
 and returns toward its starting shape over a longer distance (more than 100~m
 here).
 
-\section*{Figure}
+\section*{Solver output}
 
-\begin{figure}[H]
+Part~1 of \texttt{nls\_solver.m} prints the following (peak $|A|$ is the
+largest $|A|$ over $T$ at that distance):
+
+\begin{table}[H]
 \centering
-\includegraphics[width=\textwidth]{figures/test_case.png}
-\caption{Top left: peak amplitude vs.\ $X$ for both $\Omega$ (the PDF's 20~m
-marked). Top right and bottom left: $|A|$ vs.\ $T$ at $X = 0$, 20, 50, 100~m.
-Bottom right: relative change in $E = \int |A|^2\, dT$.}
-\end{figure}
+\begin{tabular}{lcc}
+\toprule
+ & $\Omega = 1\ \mathrm{s}^{-1}$ & $\Omega = 1.2\ \mathrm{s}^{-1}$ \\
+\midrule
+Peak $|A|$ at $X = 0$       & 0.0330 m & 0.0330 m \\
+Peak $|A|$ at $X = 20$ m    & 0.0340 m & 0.0309 m \\
+Peak $|A|$ at $X = 100$ m   & 0.0462 m & 0.0330 m \\
+Largest peak (and where)    & 0.0521 m at 80.7 m & 0.0330 m (starting value) \\
+Max relative change in $E$  & $1.1 \times 10^{-14}$ & $9.2 \times 10^{-16}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The instability cutoff it prints is $\Omega_c = 1.073\ \mathrm{s}^{-1}$.
 
 \section*{Answer to the PDF's question}
 

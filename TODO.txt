@@ -10,7 +10,7 @@ OPEN
    (G1), the same as every other neighbouring pair (1.37-1.56 s). A 2.4 m
    gap would take ~2.9 s. Arrival-time fit residual: 0.30 s (professor's
    spacing) vs 0.10 s (VA1) / 0.03 s (G1) with uniform 1.2 m spacing.
-   To test: uniformSpacing = true in nls_solver.m.
+   To test: add  S.X = (0:19)*1.2;  after the load line in nls_solver.m.
 
 2. Ask the professor for the tank depth (see check 1 below).
 

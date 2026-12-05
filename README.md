@@ -22,7 +22,7 @@ instructor's post.
 2. Run `nls_solver.m`.
 
 For G1: set `fileName = 'G1.DAT'` in the first script and
-`envFile = 'envelopes_G1.mat'` in the solver.
+`dataset = 'G1'` in the solver.
 
 ## Method
 
@@ -62,6 +62,5 @@ For G1: set `fileName = 'G1.DAT'` in the first script and
 |---|---|
 | `<data>_waterfall.png` | Stacked time series of all probes |
 | `<data>_probe21_envelope.png` | Probe 21 signal with both envelopes (initial condition) |
-| `test_case.png` | Peak amplitude vs X, \|A\| vs T at X = 0, 20, 50, 100 m, and E conservation for Omega = 1 and 1.2 |
 | `<data>_nls_vs_measured.png` | NLS vs measured \|A\| at probes 21, 16, 11, 5, 1 |
 | `<data>_E_conservation.png` | Relative change in E during the experimental run |
