@@ -47,14 +47,16 @@ for m = 1:2
             peak(round(20/0.1) + 1), peak(end), pmax, Xsave(imax), max(abs(E - E(1))) / E(1));
 end
 
-% Plot: Benjamin-Feir instability, Omega = 1 (unstable) vs 1.2 (stable)
+% Plots: Benjamin-Feir instability, Omega = 1 (unstable) vs 1.2 (stable)
 cols  = [0.85 0.33 0.10; 0 0.45 0.74];
 lbl   = @(m) sprintf('\\Omega = %.1f s^{-1}', Omegas(m));
 Xshow = [0 20 50 100];
 Xcols = [0 0 0; 0.49 0.18 0.56; 0 0.62 0.45; 0.93 0.69 0.13];
-figure('Name', 'Test case: Benjamin-Feir instability', 'Position', [100 100 1100 750]);
 
-subplot(2,2,1); hold on;
+% Figure 1: peak amplitude and relative change in E vs X
+figure('Name', 'Test case: peak amplitude and E', 'Position', [100 100 1100 420]);
+
+subplot(1,2,1); hold on;
 for m = 1:2
     plot(tc(m).Xsave, max(tc(m).A, [], 1), 'Color', cols(m,:), 'LineWidth', 1.8);
 end
@@ -64,8 +66,18 @@ xlabel('X (m)'); ylabel('max_T |A| (m)');
 title(sprintf('Peak amplitude  (\\Omega_c = %.2f s^{-1})', Omega_c));
 legend(lbl(1), lbl(2), 'Location', 'north');
 
+subplot(1,2,2); hold on;
 for m = 1:2
-    subplot(2,2,1+m); hold on;
+    plot(tc(m).Xall, (tc(m).E - tc(m).E(1)) / tc(m).E(1), 'Color', cols(m,:));
+end
+hold off; grid on; box on;
+xlabel('X (m)'); ylabel('(E - E_0)/E_0'); title('Relative change in E');
+legend(lbl(1), lbl(2), 'Location', 'best');
+
+% Figure 2: |A| vs T at a few distances
+figure('Name', 'Test case: |A| vs T', 'Position', [100 100 1100 450]);
+for m = 1:2
+    subplot(1,2,m); hold on;
     for k = numel(Xshow):-1:1       % X = 0 drawn last (dashed, on top)
         [~, c] = min(abs(tc(m).Xsave - Xshow(k)));
         style = '-'; if Xshow(k) == 0, style = '--'; end
@@ -76,14 +88,6 @@ for m = 1:2
     legend(h, arrayfun(@(x) sprintf('X = %d m', x), Xshow, 'UniformOutput', false), ...
            'Location', 'southoutside', 'Orientation', 'horizontal');
 end
-
-subplot(2,2,4); hold on;
-for m = 1:2
-    plot(tc(m).Xall, (tc(m).E - tc(m).E(1)) / tc(m).E(1), 'Color', cols(m,:));
-end
-hold off; grid on; box on;
-xlabel('X (m)'); ylabel('(E - E_0)/E_0'); title('Relative change in E');
-legend(lbl(1), lbl(2), 'Location', 'best');
 
 %% ===================== PART 2: EXPERIMENTAL DATA ======================
 envFile = ['envelopes_' dataset '.mat'];   % made by math450finalproject.m
