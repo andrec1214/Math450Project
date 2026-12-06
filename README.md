@@ -64,3 +64,4 @@ For G1: set `fileName = 'G1.DAT'` in the first script and
 | `<data>_probe21_envelope.png` | Probe 21 signal with both envelopes (initial condition) |
 | `<data>_nls_vs_measured.png` | NLS vs measured \|A\| at probes 21, 16, 11, 5, 1 |
 | `<data>_E_conservation.png` | Relative change in E during the experimental run |
+| `test_case.png` | Test case, Benjamin–Feir instability: peak amplitude vs X, \|A\| vs T, and E for Ω = 1 and 1.2 |

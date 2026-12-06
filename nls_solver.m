@@ -23,19 +23,22 @@ q = gamma2 / cg;
 
 %% ===================== PART 1: TEST CASE ==============================
 % A(0,T) = a0*(1 + 0.1*cos(Omega*T)),  0 <= T < 4*pi/Omega
+% Benjamin-Feir (modulational) instability: Omega = 1 is below the cutoff
+% Omega_c (unstable, the modulation grows), Omega = 1.2 is above it (stable).
 % PDF asks for 0 <= X <= 20 m; run to 100 m so the difference is clear.
 a0     = 0.03;
 Omegas = [1, 1.2];
 Xend   = 100;
 Omega_c = sqrt(2*q*a0^2/p);         % modulation grows only if Omega < Omega_c
-fprintf('Instability cutoff Omega_c = %.3f 1/s\n', Omega_c);
+fprintf('Benjamin-Feir instability cutoff Omega_c = %.3f 1/s\n', Omega_c);
 
 for m = 1:2
     N  = 256;
     dT = (4*pi/Omegas(m)) / N;
     T  = (0:N-1)' * dT;             % periodic: T = Tfinal is the same as T = 0
     A0 = a0 * (1 + 0.1*cos(Omegas(m)*T));
-    [Asave, E, Xsave] = solveNLS(A0, dT, Xend, 0.1, p, q);
+    [Asave, E, Xsave, Xall] = solveNLS(A0, dT, Xend, 0.1, p, q);
+    tc(m) = struct('T', T, 'A', abs(Asave), 'E', E, 'Xsave', Xsave, 'Xall', Xall);
     peak = max(abs(Asave), [], 1);  % largest |A| at each saved X
     [pmax, imax] = max(peak);
     fprintf(['Omega = %.1f: peak |A| = %.4f m at X = 0, %.4f m at X = 20, ' ...
@@ -43,6 +46,44 @@ for m = 1:2
              'max relative change in E = %.1e\n'], Omegas(m), peak(1), ...
             peak(round(20/0.1) + 1), peak(end), pmax, Xsave(imax), max(abs(E - E(1))) / E(1));
 end
+
+% Plot: Benjamin-Feir instability, Omega = 1 (unstable) vs 1.2 (stable)
+cols  = [0.85 0.33 0.10; 0 0.45 0.74];
+lbl   = @(m) sprintf('\\Omega = %.1f s^{-1}', Omegas(m));
+Xshow = [0 20 50 100];
+Xcols = [0 0 0; 0.49 0.18 0.56; 0 0.62 0.45; 0.93 0.69 0.13];
+figure('Name', 'Test case: Benjamin-Feir instability', 'Position', [100 100 1100 750]);
+
+subplot(2,2,1); hold on;
+for m = 1:2
+    plot(tc(m).Xsave, max(tc(m).A, [], 1), 'Color', cols(m,:), 'LineWidth', 1.8);
+end
+xline(20, 'k--', 'X = 20 m (PDF)', 'HandleVisibility', 'off');
+hold off; grid on; box on;
+xlabel('X (m)'); ylabel('max_T |A| (m)');
+title(sprintf('Peak amplitude  (\\Omega_c = %.2f s^{-1})', Omega_c));
+legend(lbl(1), lbl(2), 'Location', 'north');
+
+for m = 1:2
+    subplot(2,2,1+m); hold on;
+    for k = numel(Xshow):-1:1       % X = 0 drawn last (dashed, on top)
+        [~, c] = min(abs(tc(m).Xsave - Xshow(k)));
+        style = '-'; if Xshow(k) == 0, style = '--'; end
+        h(k) = plot(tc(m).T, tc(m).A(:,c), style, 'Color', Xcols(k,:), 'LineWidth', 2);
+    end
+    hold off; grid on; box on; xlim([0 tc(m).T(end)]);
+    xlabel('T (s)'); ylabel('|A| (m)'); title(['|A| vs T,  ' lbl(m)]);
+    legend(h, arrayfun(@(x) sprintf('X = %d m', x), Xshow, 'UniformOutput', false), ...
+           'Location', 'southoutside', 'Orientation', 'horizontal');
+end
+
+subplot(2,2,4); hold on;
+for m = 1:2
+    plot(tc(m).Xall, (tc(m).E - tc(m).E(1)) / tc(m).E(1), 'Color', cols(m,:));
+end
+hold off; grid on; box on;
+xlabel('X (m)'); ylabel('(E - E_0)/E_0'); title('Relative change in E');
+legend(lbl(1), lbl(2), 'Location', 'best');
 
 %% ===================== PART 2: EXPERIMENTAL DATA ======================
 envFile = ['envelopes_' dataset '.mat'];   % made by math450finalproject.m

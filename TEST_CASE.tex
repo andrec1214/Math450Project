@@ -3,6 +3,7 @@
 \usepackage{amsmath, amssymb}
 \usepackage{booktabs}
 \usepackage{float}
+\usepackage{graphicx}
 \usepackage[hidelinks]{hyperref}
 
 \title{MATH 450 Final Project\\[2pt] \large Test Case: $\Omega = 1$ vs.\ $\Omega = 1.2\ \mathrm{s}^{-1}$}
@@ -27,9 +28,11 @@ with the initial condition from the project PDF,
 The PDF asks for $0 \le X \le 20$~m. We solved to $X = 100$~m so the behavior
 is clear; the first 20~m are identical to a 20~m run.
 
-\section*{The instability cutoff}
+\section*{Benjamin--Feir instability cutoff}
 
-A small modulation of frequency $\Omega$ grows only if $\Omega$ is below
+The NLS equation has the Benjamin--Feir (modulational) instability: a small
+modulation of frequency $\Omega$ on a uniform wave of amplitude $a_0$ grows
+only if $\Omega$ is below
 \[
   \Omega_c = \sqrt{\frac{2\, q\, a_0^2}{p}} \approx 1.073\ \mathrm{s}^{-1}.
 \]
@@ -109,11 +112,22 @@ Max relative change in $E$  & $1.1 \times 10^{-14}$ & $9.2 \times 10^{-16}$ \\
 \end{tabular}
 \end{table}
 
-The instability cutoff it prints is $\Omega_c = 1.073\ \mathrm{s}^{-1}$.
+The Benjamin--Feir cutoff it prints is $\Omega_c = 1.073\ \mathrm{s}^{-1}$.
+
+\section*{Figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/test_case.png}
+\caption{Benjamin--Feir instability in the test case. Top left: peak amplitude
+vs.\ $X$ for both $\Omega$ (the PDF's 20~m marked). Top right and bottom left:
+$|A|$ vs.\ $T$ at $X = 0$, 20, 50, 100~m. Bottom right: relative change in
+$E = \int |A|^2\, dT$.}
+\end{figure}
 
 \section*{Answer to the PDF's question}
 
-Yes, there is a major difference. $\Omega = 1$ is below the instability cutoff
+Yes, there is a major difference. $\Omega = 1$ is below the Benjamin--Feir instability cutoff
 $\Omega_c \approx 1.07\ \mathrm{s}^{-1}$, so its modulation grows (about 30\% by
 the PDF's 20~m, peaking near 0.052~m at $\sim$81~m). $\Omega = 1.2$ is above
 the cutoff, so its modulation only oscillates and returns to its starting shape
