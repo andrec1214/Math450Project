@@ -9,7 +9,7 @@ instructor's post.
 
 | File | What it is |
 |---|---|
-| `math450finalproject.m` | Loads probe data, plots the waterfall, extracts the envelope \|A\| at every probe (Hilbert transform and peak/trough average), saves `envelopes_<file>.mat` |
+| `envelope.m` | Loads probe data, plots the waterfall, extracts the envelope \|A\| at every probe (Hilbert transform and peak/trough average), saves `envelopes_<file>.mat` |
 | `nls_solver.m` | Part 1: test case for Omega = 1 and 1.2 s⁻¹. Part 2: solves the NLS from probe 21 and compares with the measured \|A\| at every probe |
 | `VA1_001.DAT`, `G1.DAT` | Experimental data (all groups use VA1_001; G1 is Group 2's assigned set, IIG1_001) |
 | `figures/` | Output figures (MATLAB R2026b) |
@@ -18,7 +18,7 @@ instructor's post.
 
 ## How to run
 
-1. Run `math450finalproject.m` (creates `envelopes_VA1_001.mat`).
+1. Run `envelope.m` (creates `envelopes_VA1_001.mat`).
 2. Run `nls_solver.m`.
 
 For G1: set `fileName = 'G1.DAT'` in the first script and

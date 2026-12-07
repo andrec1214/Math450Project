@@ -1,30 +1,29 @@
-%% MATH 450 Final Project: wave probe data and amplitude envelope
-% Data (instructor's announcement): column 1 = time, columns 2-22 = surface
-% elevation (m) at probes 1-21. Probe 10 (column 11) is broken and removed.
-% Sampling 0.02 s, probe spacing 1.2 m, primary wave 1 Hz (omega_0 = 2*pi).
+%% MATH 450 Final Project - envelope of the wave probe data
+% Gets |A| at every probe two ways (Hilbert transform and crest/trough
+% average) and saves it for nls_solver.m
 %
-% Computes the envelope |A| at every probe two ways (Hilbert transform and
-% peak/trough average) and saves it for nls_solver.m.
+% Data: column 1 is time, columns 2-22 are probes 1-21 (elevation in m)
+% Sampled every 0.02 s, probes 1.2 m apart, 1 Hz carrier
+% Probe 10 (column 11) dropped
 
 %% Load data
-fileName = 'VA1_001.DAT';     % or 'G1.DAT'
+fileName = 'VA1_001.DAT';
 M = load(fileName);
-M(:, 11) = [];                % remove probe 10
+M(:, 11) = [];                % drop probe 10
 
 time   = M(:,1);
-probes = fliplr(M(:, 2:21));  % columns ordered 21, 20, ..., 11, 9, ..., 1
+probes = fliplr(M(:, 2:21));  % descending from 21
 
 probeNums = [21:-1:11, 9:-1:1];
 X = (21 - probeNums) * 1.2;   % distance from probe 21 (m)
 
-% Skip wavemaker start-up, and remove each probe's mean
+% skip the wavemaker start-up and remove the mean at each probe
 idx    = time >= 40;
 time   = time(idx);
 probes = probes(idx, :);
 probes = probes - mean(probes, 1);
 
-%% Envelope from the data points (probe 21)
-% Crests and troughs of the measured signal, with curves through them.
+%% Envelope through the crests and troughs (probe 21)
 y  = probes(:,1);
 up = islocalmax(y, 'MinSeparation', 0.6, 'SamplePoints', time);
 lo = islocalmin(y, 'MinSeparation', 0.6, 'SamplePoints', time);
@@ -43,7 +42,7 @@ title('Probe 21: Envelope Through Crests and Troughs');
 legend('True data', 'Upper envelope', 'Lower envelope', 'Crests', 'Troughs', ...
        'Location', 'best');
 
-%% Waterfall (stacked) plot of all probes
+%% Waterfall plot of all probes
 figure();
 s = stackedplot(time, probes);
 xlabel('Time (s)');
@@ -51,13 +50,12 @@ title('Stacked Plot of Probe Data');
 s.GridVisible = 'on';
 
 %% Method 1: Hilbert transform, A = |eta + i*H[eta]|
-% Smoothed over 50 samples (1 s = one wave period). Unreliable in the first
-% and last few seconds of the record.
+% smoothed over 50 samples (one wave period)
 A_hil = abs(analyticSignal(probes));
 A_hil = movmean(A_hil, 50, 1);
 
-%% Method 2: peak/trough average, A = (A+ - A-)/2
-% Crests are ~1 s apart, so MinSeparation = 0.6 s.
+%% Method 2: average of crests and troughs, A = (A+ - A-)/2
+% crests are about 1 s apart, so MinSeparation = 0.6 s is safe
 A_avg = NaN(size(probes));
 for j = 1:numel(probeNums)
     y = probes(:, j);
@@ -68,7 +66,7 @@ for j = 1:numel(probeNums)
     A_avg(:, j) = (Aplus - Aminus) / 2;
 end
 
-%% Envelope at probe 21 (initial condition for the NLS)
+%% Probe 21 envelope (initial condition)
 figure();
 plot(time, probes(:,1), 'Color', [0.7 0.7 0.7]); hold on;
 plot(time, A_hil(:,1), 'b-',  'LineWidth', 1.5);
@@ -82,7 +80,7 @@ legend('True data', 'Hilbert', 'Average');
 [~, baseName] = fileparts(fileName);
 save(['envelopes_' baseName '.mat'], 'time', 'X', 'probeNums', 'A_hil', 'A_avg');
 
-%% Analytic signal eta + i*H[eta] via FFT (same as hilbert(), no toolbox)
+%% eta + i*H[eta] using the FFT
 function z = analyticSignal(x)
     n = size(x, 1);
     h = zeros(n, 1);
@@ -95,4 +93,3 @@ function z = analyticSignal(x)
     end
     z = ifft(fft(x, [], 1) .* h, [], 1);
 end
-
