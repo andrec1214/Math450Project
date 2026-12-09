@@ -10,6 +10,7 @@
 clear; close all;
 
 dataset = 'VA1_001';
+uniformSpacing = false;   % true = 1.2 m between every probe, no gap at probe 10
 
 %% Coefficients
 g      = 9.81;
@@ -89,6 +90,44 @@ for m = 1:2
            'Location', 'southoutside', 'Orientation', 'horizontal');
 end
 
+%% Linear check: q = 0 has an exact solution
+% With q = 0 each Fourier mode e^(i*w*T) just picks up a phase
+% e^(-i*p*w^2*X), so for the test case
+%   A(X,T) = a0*(1 + 0.1*cos(Omega*T)*exp(-1i*p*Omega^2*X))
+% Error is relative to a0. Halving dT should cut it by about 4 (2nd order).
+Ns = [64 128 256];
+figure('Name', 'Linear check', 'Position', [100 100 1100 420]);
+for m = 1:2
+    for n = 1:numel(Ns)
+        dT = (4*pi/Omegas(m)) / Ns(n);
+        T  = (0:Ns(n)-1)' * dT;
+        A0 = a0 * (1 + 0.1*cos(Omegas(m)*T));
+        [Asave, ~, Xsave] = solveNLS(A0, dT, Xend, 0.1, p, 0);
+        Aex = a0 * (1 + 0.1*cos(Omegas(m)*T) .* exp(-1i*p*Omegas(m)^2*Xsave));
+        err = max(abs(Asave - Aex), [], 1) / a0;
+        fprintf('Linear, Omega = %.1f, N = %3d: max error at X = 20 is %.1e, at X = 100 is %.1e\n', ...
+                Omegas(m), Ns(n), err(round(20/0.1) + 1), err(end));
+    end
+
+    % exact vs numerical |A| at X = 20 (finest grid)
+    subplot(1,2,1); hold on;
+    c = round(20/0.1) + 1;
+    plot(T, abs(Aex(:,c)), '-', 'Color', cols(m,:), 'LineWidth', 1.8);
+    plot(T(1:8:end), abs(Asave(1:8:end,c)), 'o', 'Color', cols(m,:));
+    hold off; grid on; box on;
+    xlabel('T (s)'); ylabel('|A| (m)'); title('Linear (q = 0), X = 20 m');
+
+    % error vs X (finest grid)
+    subplot(1,2,2);
+    semilogy(Xsave, err, 'Color', cols(m,:), 'LineWidth', 1.5); hold on;
+    grid on; box on;
+    xlabel('X (m)'); ylabel('max_T |A - A_{exact}| / a_0'); title('Error vs exact solution');
+end
+subplot(1,2,1); xlim([0 4*pi]);
+legend([lbl(1) ' exact'], [lbl(1) ' numerical'], [lbl(2) ' exact'], [lbl(2) ' numerical'], ...
+       'Location', 'southoutside', 'NumColumns', 2);
+subplot(1,2,2); hold off; legend(lbl(1), lbl(2), 'Location', 'southeast');
+
 %% Part 2: tank data
 envFile = ['envelopes_' dataset '.mat'];   % from envelope.m
 if ~isfile(envFile)
@@ -96,6 +135,7 @@ if ~isfile(envFile)
           envFile, dataset);
 end
 S  = load(envFile);                 % time, X, probeNums, A_hil, A_avg
+if uniformSpacing, S.X = (0:numel(S.X)-1) * 1.2; end
 Am = S.A_hil;                       % using the Hilbert envelope
 name = strtok(dataset, '_');        % 'VA1' or 'G1' for titles
 
@@ -123,18 +163,74 @@ for j = 1:nP
     A_dat(:,j) = interp1(S.time, Am(:,j), tStart + T + S.X(j)/cg);
 end
 
-% measured vs NLS at a few probes
-show = [21 16 11 5 1];
+% Linear solution (q = 0) for the same initial condition, exact via FFT:
+% each mode just picks up a phase exp(-i*p*w^2*X)
+N = numel(T);
+w = 2*pi/(N*dT) * [0:ceil(N/2)-1, -floor(N/2):-1]';
+A_lin = zeros(N, nP);
+for j = 1:nP
+    A_lin(:,j) = abs(ifft(fft(A0) .* exp(-1i*p*w.^2*S.X(j))));
+end
+
+% Lag at each probe: the time shift of the data that best matches the NLS.
+% This is fitted, so the shifted plot only compares shapes.
+taus = -6:0.02:6;
+lag = zeros(1, nP);  A_sh = A_dat;
+for j = 1:nP
+    e = zeros(size(taus));
+    for k = 1:numel(taus)
+        e(k) = mean((interp1(S.time, Am(:,j), tStart + T + S.X(j)/cg + taus(k)) - A_nls(:,j)).^2);
+    end
+    [~, i] = min(e);  lag(j) = taus(i);
+    A_sh(:,j) = interp1(S.time, Am(:,j), tStart + T + S.X(j)/cg + lag(j));
+end
+fprintf('%s: lag of the data at the last probe = %.2f s\n', name, lag(end));
+
+show  = [21 16 11 5 1];
+Tlbl  = 'T = t - x/c_g  (s)';
+
+% measured vs NLS vs linear at a few probes
 figure('Name', [name ': NLS vs measured'], 'Position', [100 100 900 800]);
 for k = 1:numel(show)
     j = find(S.probeNums == show(k));
     subplot(numel(show), 1, k);
-    plot(T, A_dat(:,j), 'k-', T, A_nls(:,j), 'r--', 'LineWidth', 1.2); grid on;
+    plot(T, A_dat(:,j), 'k-', T, A_nls(:,j), 'r--', T, A_lin(:,j), 'b:', 'LineWidth', 1.2); grid on;
     ylabel('|A| (m)');
     title(sprintf('%s: Probe %d  (X = %.1f m)', name, show(k), S.X(j)));
-    if k == 1, legend('Measured', 'NLS', 'Location', 'northeast'); end
+    if k == 1, legend('Measured', 'NLS', 'Linear (q = 0)', 'Location', 'northeast'); end
 end
-xlabel('T (s)');
+xlabel(Tlbl);
+
+% same, with each probe's data shifted by its lag (shape only)
+figure('Name', [name ': NLS vs measured, lag removed'], 'Position', [100 100 900 800]);
+for k = 1:numel(show)
+    j = find(S.probeNums == show(k));
+    subplot(numel(show), 1, k);
+    plot(T, A_sh(:,j), 'k-', T, A_nls(:,j), 'r--', 'LineWidth', 1.2); grid on;
+    ylabel('|A| (m)');
+    title(sprintf('%s: Probe %d  (X = %.1f m), data shifted by %.2f s', name, show(k), S.X(j), lag(j)));
+    if k == 1, legend('Measured (shifted)', 'NLS', 'Location', 'northeast'); end
+end
+xlabel(Tlbl);
+
+% what the moving frame does: measured envelopes in lab time vs in T
+figure('Name', [name ': lab frame vs moving frame'], 'Position', [100 100 1100 600]);
+off = 0.05;                         % vertical offset between probes
+for k = 1:numel(show)
+    j = find(S.probeNums == show(k));
+    subplot(1,2,1); hold on;
+    plot(S.time, Am(:,j) + off*(k-1), 'LineWidth', 1.1);
+    subplot(1,2,2); hold on;
+    plot(T, A_dat(:,j) + off*(k-1), 'LineWidth', 1.1);
+end
+leg = arrayfun(@(n) sprintf('Probe %d', n), show, 'UniformOutput', false);
+subplot(1,2,1); hold off; grid on; box on; xlim(tStart + [0 T(end)]);
+xlabel('Lab time t (s)'); ylabel('|A| + offset (m)');
+title('Measured envelope vs lab time t');
+subplot(1,2,2); hold off; grid on; box on; xlim([0 T(end)]);
+xlabel(Tlbl); ylabel('|A| + offset (m)');
+title('Same data in the moving frame');
+legend(leg, 'Location', 'eastoutside');
 
 % conservation of E
 figure('Name', [name ': conservation of E']);

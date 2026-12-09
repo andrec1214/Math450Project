@@ -24,6 +24,9 @@ instructor's post.
 For G1: set `fileName = 'G1.DAT'` in the first script and
 `dataset = 'G1'` in the solver.
 
+`uniformSpacing = true` in the solver puts every probe 1.2 m apart (no gap at
+probe 10). The data favours this (see `TODO.txt`); waiting on the professor.
+
 ## Method
 
 - **Envelope:** Hilbert transform \|η + iH[η]\|, smoothed over one wave period,
@@ -62,7 +65,11 @@ For G1: set `fileName = 'G1.DAT'` in the first script and
 |---|---|
 | `<data>_waterfall.png` | Stacked time series of all probes |
 | `<data>_probe21_envelope.png` | Probe 21 signal with both envelopes (initial condition) |
-| `<data>_nls_vs_measured.png` | NLS vs measured \|A\| at probes 21, 16, 11, 5, 1 |
+| `<data>_nls_vs_measured.png` | NLS, linear (q = 0) and measured \|A\| at probes 21, 16, 11, 5, 1, in the moving frame T = t − x/c_g |
+| `<data>_nls_vs_measured_uniform.png` | Same, with uniform 1.2 m probe spacing |
+| `<data>_nls_vs_measured_shifted.png` | Same, with each probe's data shifted by its best-fit lag (shape-only comparison; the lag is fitted) |
+| `<data>_moving_frame.png` | Measured envelopes vs lab time t and vs moving-frame T, showing what the frame shift does |
 | `<data>_E_conservation.png` | Relative change in E during the experimental run |
 | `test_case_peak_E.png` | Test case (Benjamin–Feir instability): peak amplitude vs X and relative change in E for Ω = 1 and 1.2 |
 | `test_case_A_vs_T.png` | Test case: \|A\| vs T at X = 0, 20, 50, 100 m for Ω = 1 and 1.2 |
+| `test_case_linear_check.png` | Linear check (q = 0): numerical vs exact solution, and the error vs X |
