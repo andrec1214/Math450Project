@@ -69,6 +69,7 @@ probe 10). The data favours this (see `TODO.txt`); waiting on the professor.
 | `<data>_nls_vs_measured_uniform.png` | Same, with uniform 1.2 m probe spacing |
 | `<data>_nls_vs_measured_shifted.png` | Same, with each probe's data shifted by its best-fit lag (shape-only comparison; the lag is fitted) |
 | `<data>_moving_frame.png` | Measured envelopes vs lab time t and vs moving-frame T, showing what the frame shift does |
+| `depth_sweep_lag_vs_X.png` | Reference only (not made by the scripts): lag of the data vs X for deep water and h = 1.0, 0.7, 0.6, 0.5, 0.4 m, both probe spacings. Finite-depth c_g and p, deep-water q. Lag is flat at h ≈ 0.6 m (VA1) and 0.5 m (G1) with uniform spacing |
 | `<data>_E_conservation.png` | Relative change in E during the experimental run |
 | `test_case_peak_E.png` | Test case (Benjamin–Feir instability): peak amplitude vs X and relative change in E for Ω = 1 and 1.2 |
 | `test_case_A_vs_T.png` | Test case: \|A\| vs T at X = 0, 20, 50, 100 m for Ω = 1 and 1.2 |
