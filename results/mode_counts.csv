@@ -1,0 +1,5 @@
+Dataset,Start_s,End_s,BinsFor90PctPower
+VA1_001,50,150,5
+VA1_001,150,250,5
+G1,50,150,29
+G1,150,250,30

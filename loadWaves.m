@@ -1,4 +1,4 @@
-function [time, probes, probeNums, X, A_hil] = loadWaves(fileName)
+function [time, probes, probeNums, X, A_hil, baseband] = loadWaves(fileName)
 % Use the physical probe numbers even across the missing station.
 M = load(fileName);
 M(:, 11) = [];                % drop probe 10
@@ -17,7 +17,13 @@ probes = probes - mean(probes, 1);
 
 %% Method 1: Hilbert transform, A = |eta + i*H[eta]|
 % smoothed over 50 samples (one wave period)
-A_hil = abs(analyticSignal(probes));
+z = analyticSignal(probes);
+if nargout >= 6
+    % Positive-time convention: exp(+i*2*pi*t) carrier, so this corresponds
+    % to conj(A) up to a constant spatial phase at each probe.
+    baseband = z .* exp(-2i*pi*time);
+end
+A_hil = abs(z);
 A_hil = movmean(A_hil, 50, 1);
 
 end

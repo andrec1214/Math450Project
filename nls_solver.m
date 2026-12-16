@@ -33,6 +33,10 @@ for m = 1:2
     A0 = a0 * (1 + 0.1*cos(Omegas(m)*T));
     [Asave, E, Xsave, Xall] = solveNLS(A0, dT, Xend, 0.1, p, q);
     tc(m) = struct('T', T, 'A', abs(Asave), 'E', E, 'Xsave', Xsave, 'Xall', Xall);
+    % Transform the complex field before taking magnitudes.
+    nonlinearSpectrum{m} = abs(fft(Asave,[],1))/N;
+    spectralE = N*dT*sum(nonlinearSpectrum{m}.^2,1);
+    assert(max(abs(spectralE/E(1)-1)) < 1e-10,'Spectral energy drift');
     peak = max(abs(Asave), [], 1);  % biggest |A| at each saved X
     [pmax, imax] = max(peak);
     fprintf(['Omega = %.1f: peak |A| = %.4f m at X = 0, %.4f m at X = 20, ' ...
@@ -102,6 +106,9 @@ for m = 1:2
                 Omegas(m), Ns(n), err(round(20/0.1) + 1), err(end));
     end
 
+    assert(isequal(Xsave,tc(m).Xsave) && size(Aex,1)==size(nonlinearSpectrum{m},1))
+    linearSpectrum{m} = abs(fft(Aex,[],1))/size(Aex,1);
+
     % exact vs numerical |A| at X = 20 (finest grid)
     subplot(1,2,1); hold on;
     c = round(20/0.1) + 1;
@@ -120,6 +127,45 @@ subplot(1,2,1); xlim([0 4*pi]);
 legend([lbl(1) ' exact'], [lbl(1) ' numerical'], [lbl(2) ' exact'], [lbl(2) ' numerical'], ...
        'Location', 'southoutside', 'NumColumns', 2);
 subplot(1,2,2); hold off; legend(lbl(1), lbl(2), 'Location', 'southeast');
+
+%% Fourier modes for both prescribed modulations
+% The period 4*pi/Omega gives bin spacing Omega/2, so the sidebands
+% at +/-Omega and +/-2*Omega correspond to FFT indices +/-2 and +/-4.
+if ~isfolder('figures'), mkdir('figures'); end
+for m = 1:numel(Omegas)
+    modeX = tc(m).Xsave;
+    linearModes = linearSpectrum{m};
+    nonlinearModes = nonlinearSpectrum{m};
+    pos = [1 3 5];
+    neg = [1 size(linearModes,1)-1 size(linearModes,1)-3];
+    expected = [a0; 0.05*a0; 0];
+    assert(max(abs(linearModes(pos,:)-expected),[],'all') < 1e-12)
+    figModes = figure('Name','Fourier modes','Color','w','Position',[100 100 1120 490]);
+    tiles = tiledlayout(1,2,'TileSpacing','compact');
+    spectra = {linearModes, nonlinearModes};
+    headings = {'Linear Schrödinger   |   Exact solution','Nonlinear Schrödinger   |   RK4'};
+    for k = 1:2
+        modes = spectra{k};
+        % The even cosine input gives equal magnitudes on both sides.
+        assert(max(abs(modes(pos,:)-modes(neg,:)),[],'all') < 1e-10)
+        nexttile
+        plot(modeX,1000*modes(pos,:)','LineWidth',2.2)
+        xline(20,'k:','20 m','HandleVisibility','off','LabelVerticalAlignment','middle')
+        grid on; box on; xlim([0 Xend]); ylim([-0.7 32])
+        title(headings{k})
+    end
+    xlabel(tiles,'Propagation distance X (m)')
+    ylabel(tiles,'Fourier coefficient magnitude (mm)')
+    lg = legend('Carrier (0)','First sidebands (\pm\Omega)','Second sidebands (\pm2\Omega)', ...
+        'Orientation','horizontal');
+    lg.Layout.Tile = 'south';
+    sgtitle(sprintf('Fourier modes of the complex envelope   |   \\Omega = %g rad/s',Omegas(m)))
+    file = 'test_case_fourier_modes.png';
+    if Omegas(m) ~= 1
+        file = sprintf('test_case_fourier_modes_%g.png',Omegas(m));
+    end
+    exportgraphics(figModes,fullfile('figures',file),'Resolution',180);
+end
 
 %% Part 2: tank data
 envFile = ['envelopes_' dataset '.mat'];   % from envelope.m

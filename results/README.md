@@ -1,7 +1,7 @@
 # Wave tank results
 
 Run `analyze_experiments` in MATLAB from the repository root to regenerate
-eight figures and six CSV files. These results use MATLAB R2026b.
+twelve figures and seven CSV files. These results use MATLAB R2026b.
 
 ## Where to start
 
@@ -14,6 +14,50 @@ elevation record, respectively.
 |---|---|---|
 | VA1 | [Envelopes](../figures/VA1/VA1_nls_vs_measured.png) · [Timing](../figures/VA1/VA1_timing.png) · [Energy and spectrum](../figures/VA1/VA1_analysis.png) | [Models](VA1_001/VA1_001_models.csv) · [Probes](VA1_001/VA1_001_probes.csv) · [Windows](VA1_001/VA1_001_windows.csv) |
 | G1 | [Envelopes](../figures/G1/G1_nls_vs_measured.png) · [Timing](../figures/G1/G1_timing.png) · [Energy and spectrum](../figures/G1/G1_analysis.png) | [Models](G1/G1_models.csv) · [Probes](G1/G1_probes.csv) · [Windows](G1/G1_windows.csv) |
+
+## How many modes carry most of the input power?
+
+[VA1 input power](../figures/VA1/VA1_mode_counts.png) · [G1 input power](../figures/G1/G1_mode_counts.png)
+
+Each bar represents one 0.01 Hz bin. Blue bars mark the strongest bins, added
+until their combined power reaches at least 90% of the band total. The horizontal
+axis shows offsets from 1 Hz, so −0.1 Hz corresponds to 0.9 Hz. Both windows
+share a vertical scale within each dataset.
+
+At probe 21, the [fewest frequency bins accounting for 90% of the power](mode_counts.csv)
+in the 0.5–1.5 Hz band were as follows.
+
+| Input interval | VA1 | G1 |
+|---|---:|---:|
+| 50–150 s | 5 | 29 |
+| 150–250 s | 5 | 30 |
+
+Both records use 100 s intervals, a periodic Hann window and 0.01 Hz spacing.
+We rank squared Fourier magnitudes and count only the positive band because
+the real signal has a mirror copy at negative frequencies. A single physical
+wave can contribute to several bins. G1 spreads power over many more bins,
+which may help explain why a narrow-band NLS approximation captures its
+envelope less accurately. This count cannot identify sensor noise or establish
+the cause of the prediction error.
+
+## Reading the two-sided Fourier plots
+
+The probe 21 plots show the real elevation spectrum around ±1 Hz. Each
+coefficient uses |FFT|/N. The two halves mirror each other because the record
+is real. Each peak has half the amplitude of the corresponding one-sided peak.
+
+The [VA1](../figures/VA1/VA1_modes.png) and [G1](../figures/G1/G1_modes.png)
+plots show signed offsets from the carrier at probes 9 and 1. Zero means
+1 Hz. Offsets of −0.1 and +0.1 Hz mean 0.9 and 1.1 Hz. We demodulate the
+analytic elevation at 1 Hz and conjugate the numerical field to match its
+positive temporal frequency convention. We transform the complex envelopes
+before taking magnitudes. Both use nominal moving-frame times, a periodic
+Hann window and normalization by the sum of the window weights.
+
+The solver still starts with zero modulation phase. The measured envelope
+retains phase, so differences in sideband heights can reflect initialization.
+In VA1 at probe 1 the measured −0.1 Hz sideband is stronger than the +0.1 Hz
+sideband. These magnitudes alone cannot identify dispersion or travel direction.
 
 ## What the model predicts
 
