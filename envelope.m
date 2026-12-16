@@ -8,20 +8,7 @@
 
 %% Load data
 fileName = 'VA1_001.DAT';
-M = load(fileName);
-M(:, 11) = [];                % drop probe 10
-
-time   = M(:,1);
-probes = fliplr(M(:, 2:21));  % descending from 21
-
-probeNums = [21:-1:11, 9:-1:1];
-X = (21 - probeNums) * 1.2;   % distance from probe 21 (m)
-
-% skip the wavemaker start-up and remove the mean at each probe
-idx    = time >= 40;
-time   = time(idx);
-probes = probes(idx, :);
-probes = probes - mean(probes, 1);
+[time, probes, probeNums, X, A_hil] = loadWaves(fileName);
 
 %% Envelope through the crests and troughs (probe 21)
 y  = probes(:,1);
@@ -49,11 +36,6 @@ xlabel('Time (s)');
 title('Stacked Plot of Probe Data');
 s.GridVisible = 'on';
 
-%% Method 1: Hilbert transform, A = |eta + i*H[eta]|
-% smoothed over 50 samples (one wave period)
-A_hil = abs(analyticSignal(probes));
-A_hil = movmean(A_hil, 50, 1);
-
 %% Method 2: average of crests and troughs, A = (A+ - A-)/2
 % crests are about 1 s apart, so MinSeparation = 0.6 s is safe
 A_avg = NaN(size(probes));
@@ -79,17 +61,3 @@ legend('True data', 'Hilbert', 'Average');
 %% Save for nls_solver.m
 [~, baseName] = fileparts(fileName);
 save(['envelopes_' baseName '.mat'], 'time', 'X', 'probeNums', 'A_hil', 'A_avg');
-
-%% eta + i*H[eta] using the FFT
-function z = analyticSignal(x)
-    n = size(x, 1);
-    h = zeros(n, 1);
-    if mod(n, 2) == 0
-        h([1, n/2 + 1]) = 1;
-        h(2:n/2) = 2;
-    else
-        h(1) = 1;
-        h(2:(n+1)/2) = 2;
-    end
-    z = ifft(fft(x, [], 1) .* h, [], 1);
-end

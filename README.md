@@ -2,21 +2,43 @@
 
 Numerical solution of the nonlinear Schrödinger (NLS) equation for the wave
 envelope A(X, T), compared with wave tank measurements. The assignment is in
-[NLS.pdf](NLS.pdf); the data description is in the screenshot of the
-instructor's post.
+[NLS.pdf](NLS.pdf); the data description is in [the instructor's post](Screenshot_20261201_213650.png).
+
+## Start here
+
+[Read the experimental analysis](results/README.md) or open a figure directly.
+
+| Dataset | Error, lag, energy and spectrum | Downstream timing validation | CSV tables |
+|---|---|---|---|
+| VA1 | [Overview](results/VA1_001/VA1_001_analysis.png) | [Validation](results/VA1_001/VA1_001_validation.png) | [VA1 folder](results/VA1_001/) |
+| G1 | [Overview](results/G1/G1_analysis.png) | [Validation](results/G1/G1_validation.png) | [G1 folder](results/G1/) |
+
+The [test case writeup](TEST_CASE.pdf) covers the prescribed modulations.
+The original standalone scripts are in Git commit `493098b`. Use
+`git show 493098b:nls_solver.m` or `git show 493098b:envelope.m` to read them
+without changing the current files.
 
 ## Files
 
 | File | What it is |
 |---|---|
+| `analyze_experiments.m` | Runs both datasets directly from the DAT files and exports the [results](results/) |
+| `loadWaves.m`, `waveCoefficients.m` | Shared preprocessing and prescribed deep-water coefficients |
+| `compareWaves.m`, `solveNLS.m` | Moving-frame comparisons and the periodic RK4 solver |
 | `envelope.m` | Loads probe data, plots the waterfall, extracts the envelope \|A\| at every probe (Hilbert transform and peak/trough average), saves `envelopes_<file>.mat` |
 | `nls_solver.m` | Part 1: test case for Omega = 1 and 1.2 s⁻¹. Part 2: solves the NLS from probe 21 and compares with the measured \|A\| at every probe |
 | `VA1_001.DAT`, `G1.DAT` | Experimental data (all groups use VA1_001; G1 is Group 2's assigned set, IIG1_001) |
 | `figures/` | Output figures (MATLAB R2026b) |
 | `TEST_CASE.pdf` | Writeup of the test case results (Ω = 1 vs 1.2); source in `TEST_CASE.tex` |
-| `TODO.txt` | Open questions and the extra checks we ran |
+| `TODO.txt` | Historical investigation notes |
 
 ## How to run
+
+Run **`analyze_experiments`** in MATLAB from the repository root to regenerate
+the CSVs and summary figures for both datasets. No MAT files or edits are needed.
+See the [analysis and validation results](results/README.md).
+
+For the interactive figures and theoretical test case follow these steps.
 
 1. Run `envelope.m` (creates `envelopes_VA1_001.mat`).
 2. Run `nls_solver.m`.
@@ -25,7 +47,7 @@ For G1: set `fileName = 'G1.DAT'` in the first script and
 `dataset = 'G1'` in the solver.
 
 `uniformSpacing = true` in the solver puts every probe 1.2 m apart (no gap at
-probe 10). The data favours this (see `TODO.txt`); waiting on the professor.
+probe 10). This is an optional sensitivity test. The reported analysis keeps the 2.4 m gap.
 
 ## Method
 
@@ -44,22 +66,25 @@ probe 10). The data favours this (see `TODO.txt`); waiting on the professor.
   oscillates (it flips and returns to its starting shape by ~100 m). Run to
   100 m so the difference is visible; the PDF's 20 m range is marked.
   E is conserved to ~1e-14.
-- **Experiment** (means over probes 2–20):
+- **Experiment**. Mean relative RMS errors across probes 20 through 1, excluding 10.
+  Each aligned score uses a separate fitted lag per model and probe.
 
-  | | VA1_001 | G1 |
-  |---|---|---|
-  | Relative RMS error | 0.50 | 0.54 |
-  | Same, after removing the time lag | 0.21 | 0.43 |
-  | Shape correlation | 0.94 | 0.59 |
-  | Peak height ratio (NLS / measured) | 1.05 | 1.01 |
-  | E drift in the solver | 1e-6 | 5e-6 |
+  | Dataset | NLS | Linear | Transport | Aligned NLS | Aligned linear | Aligned transport |
+  |---|---:|---:|---:|---:|---:|---:|
+  | VA1 | 49.51% | 39.19% | 42.66% | 21.39% | 32.93% | 26.74% |
+  | G1 | 54.40% | 43.46% | 48.67% | 41.34% | 35.87% | 37.97% |
 
-  VA1 (a regular modulated wave) matches well; G1 (broader, more irregular)
-  less so, as expected for a narrow-band model. Most of the remaining error is
-  a growing time lag: measured envelopes travel 6–9% faster than deep-water
-  c_g. See `TODO.txt`.
+  Linear propagation has the smallest unadjusted error in both records.
+  NLS best reproduces the aligned VA1 envelope. A separate upstream timing
+  fit reduces downstream error in both experiments. See [validation](results/README.md)
+  for the probe split, window sensitivity and limitations.
 
-## Figures
+## Earlier figures
+
+The original plots are grouped under [VA1](figures/VA1/) and [G1](figures/G1/).
+[Exploratory figures](figures/exploratory/) cover uniform spacing and finite
+depth. The three [test case plots](figures/) remain at their original paths
+for the LaTeX source. The batch analysis writes all new outputs to `results/`.
 
 | Figure | Shows |
 |---|---|

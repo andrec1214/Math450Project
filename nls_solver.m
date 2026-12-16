@@ -13,14 +13,7 @@ dataset = 'VA1_001';
 uniformSpacing = false;   % true = 1.2 m between every probe, no gap at probe 10
 
 %% Coefficients
-g      = 9.81;
-omega0 = 2*pi;
-k0     = omega0^2 / g;
-cg     = omega0 / (2*k0);
-gamma1 = -omega0 / (8*k0^2);
-gamma2 = -omega0*k0^2 / 2;
-p = gamma1 / cg^3;
-q = gamma2 / cg;
+[cg, p, q] = waveCoefficients();
 
 %% Part 1: test case
 % A(0,T) = a0*(1 + 0.1*cos(Omega*T)) for 0 <= T < 4*pi/Omega.
@@ -136,58 +129,21 @@ if ~isfile(envFile)
 end
 S  = load(envFile);                 % time, X, probeNums, A_hil, A_avg
 if uniformSpacing, S.X = (0:numel(S.X)-1) * 1.2; end
-Am = S.A_hil;                       % using the Hilbert envelope
-name = strtok(dataset, '_');        % 'VA1' or 'G1' for titles
-
-% Initial condition: probe 21 envelope over about 100 s with dT = 0.1 s.
-% The end of the window is picked so f(T) is close to equal at both ends,
-% since T is periodic
-tStart = 50;  dT = 0.1;
-f      = Am(:,1);
-tEnds  = tStart + 100 + (-5:dT:5);
-[~, b] = min(abs(interp1(S.time, f, tEnds) - interp1(S.time, f, tStart)));
-T      = (0 : dT : tEnds(b) - tStart - dT/2)';
-A0     = interp1(S.time, f, tStart + T);
-
-% solve out to the last probe, saving every 1.2 m (one probe)
-[Asave, E, Xsave, Xall] = solveNLS(A0, dT, max(S.X), 1.2, p, q);
-fprintf('%s: window %.1f-%.1f s, max relative change in E = %.1e\n', ...
-        name, tStart, tEnds(b), max(abs(E - E(1))) / E(1));
-
-% Line up the data with the NLS. In the moving frame, a probe at
-% distance X sees time T at t = tStart + T + X/cg
-nP = numel(S.X);
-A_nls = zeros(numel(T), nP);  A_dat = A_nls;
-for j = 1:nP
-    A_nls(:,j) = abs(Asave(:, round(S.X(j)/1.2) + 1));
-    A_dat(:,j) = interp1(S.time, Am(:,j), tStart + T + S.X(j)/cg);
-end
-
-% Linear solution (q = 0) for the same initial condition, exact via FFT:
-% each mode just picks up a phase exp(-i*p*w^2*X)
-N = numel(T);
-w = 2*pi/(N*dT) * [0:ceil(N/2)-1, -floor(N/2):-1]';
-A_lin = zeros(N, nP);
-for j = 1:nP
-    A_lin(:,j) = abs(ifft(fft(A0) .* exp(-1i*p*w.^2*S.X(j))));
-end
-
-% Lag at each probe: the time shift of the data that best matches the NLS.
-% This is fitted, so the shifted plot only compares shapes.
-taus = -6:0.02:6;
-lag = zeros(1, nP);  A_sh = A_dat;
-for j = 1:nP
-    e = zeros(size(taus));
-    for k = 1:numel(taus)
-        e(k) = mean((interp1(S.time, Am(:,j), tStart + T + S.X(j)/cg + taus(k)) - A_nls(:,j)).^2);
-    end
-    [~, i] = min(e);  lag(j) = taus(i);
-    A_sh(:,j) = interp1(S.time, Am(:,j), tStart + T + S.X(j)/cg + lag(j));
-end
-fprintf('%s: lag of the data at the last probe = %.2f s\n', name, lag(end));
+Am = S.A_hil;
+name = strtok(dataset, '_');
+tStart = 50;
+R = compareWaves(S, tStart, 100, false);
+T = R.T; A_dat = R.data; A_nls = R.nls; A_lin = R.linear;
+A_sh = R.aligned; lag = R.lag(1,:); E = R.E; Xall = R.Xall;
+fprintf('%s: window %.1f-%.1f s, max relative change in E = %.2g\n', ...
+    name, tStart, R.stop, max(abs(E/E(1)-1)));
+fprintf('Mean relative RMS across all 19 downstream probes\n');
+disp(R.summary);
+fprintf('Probe 1 lag %.2f s. Probes 9-1 NLS error %.3f, upstream timing correction %.3f\n', ...
+    lag(end), R.testRaw, R.testCorrected);
 
 show  = [21 16 11 5 1];
-Tlbl  = 'T = t - x/c_g  (s)';
+Tlbl  = 'T = t - t_{start} - X/c_g  (s)';
 
 % measured vs NLS vs linear at a few probes
 figure('Name', [name ': NLS vs measured'], 'Position', [100 100 900 800]);
@@ -236,34 +192,3 @@ legend(leg, 'Location', 'eastoutside');
 figure('Name', [name ': conservation of E']);
 plot(Xall, (E - E(1)) / E(1), 'LineWidth', 1.2); grid on;
 xlabel('X (m)'); ylabel('(E - E_0)/E_0'); title([name ': Relative change in E']);
-
-%% Functions
-function [Asave, E, Xsave, Xall] = solveNLS(A0, dT, Xend, dXsave, p, q)
-% RK4 in X. dX is half the RK4 stability limit 2*sqrt(2)*dT^2/(4|p|),
-% rounded so each dXsave is a whole number of steps
-    nPer  = ceil(dXsave / (0.5 * 2*sqrt(2)*dT^2/(4*abs(p))));
-    dX    = dXsave / nPer;
-    nSave = round(Xend / dXsave);
-    A = complex(A0(:));
-    Asave = zeros(numel(A), nSave+1);  Asave(:,1) = A;
-    E = zeros(1, nSave*nPer + 1);      E(1) = sum(abs(A).^2) * dT;
-    for s = 1:nSave
-        for r = 1:nPer
-            k1 = rhs(A,           dT, p, q);
-            k2 = rhs(A + dX/2*k1, dT, p, q);
-            k3 = rhs(A + dX/2*k2, dT, p, q);
-            k4 = rhs(A + dX*k3,   dT, p, q);
-            A  = A + dX/6 * (k1 + 2*k2 + 2*k3 + k4);
-            E((s-1)*nPer + r + 1) = sum(abs(A).^2) * dT;
-        end
-        Asave(:, s+1) = A;
-    end
-    Xsave = (0:nSave) * dXsave;
-    Xall  = (0:nSave*nPer) * dX;
-end
-
-function dAdX = rhs(A, dT, p, q)
-% dA/dX = i*(p*A_TT + q*|A|^2*A), with A_TT from a periodic central difference
-    A_TT = (circshift(A, -1) - 2*A + circshift(A, 1)) / dT^2;
-    dAdX = 1i * (p*A_TT + q*abs(A).^2 .* A);
-end
