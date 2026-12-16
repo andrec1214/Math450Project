@@ -30,11 +30,7 @@ legend('True data', 'Upper envelope', 'Lower envelope', 'Crests', 'Troughs', ...
        'Location', 'best');
 
 %% Waterfall plot of all probes
-figure();
-s = stackedplot(time, probes);
-xlabel('Time (s)');
-title('Stacked Plot of Probe Data');
-s.GridVisible = 'on';
+plotWaterfall(strtok(fileName,'_.'),time,probes,probeNums,'on');
 
 %% Method 2: average of crests and troughs, A = (A+ - A-)/2
 % crests are about 1 s apart, so MinSeparation = 0.6 s is safe

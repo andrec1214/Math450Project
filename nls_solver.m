@@ -145,29 +145,7 @@ fprintf('Probe 1 lag %.2f s. Probes 9-1 NLS error %.3f, upstream timing correcti
 show  = [21 16 11 5 1];
 Tlbl  = 'T = t - t_{start} - X/c_g  (s)';
 
-% measured vs NLS vs linear at a few probes
-figure('Name', [name ': NLS vs measured'], 'Position', [100 100 900 800]);
-for k = 1:numel(show)
-    j = find(S.probeNums == show(k));
-    subplot(numel(show), 1, k);
-    plot(T, A_dat(:,j), 'k-', T, A_nls(:,j), 'r--', T, A_lin(:,j), 'b:', 'LineWidth', 1.2); grid on;
-    ylabel('|A| (m)');
-    title(sprintf('%s: Probe %d  (X = %.1f m)', name, show(k), S.X(j)));
-    if k == 1, legend('Measured', 'NLS', 'Linear (q = 0)', 'Location', 'northeast'); end
-end
-xlabel(Tlbl);
-
-% same, with each probe's data shifted by its lag (shape only)
-figure('Name', [name ': NLS vs measured, lag removed'], 'Position', [100 100 900 800]);
-for k = 1:numel(show)
-    j = find(S.probeNums == show(k));
-    subplot(numel(show), 1, k);
-    plot(T, A_sh(:,j), 'k-', T, A_nls(:,j), 'r--', 'LineWidth', 1.2); grid on;
-    ylabel('|A| (m)');
-    title(sprintf('%s: Probe %d  (X = %.1f m), data shifted by %.2f s', name, show(k), S.X(j), lag(j)));
-    if k == 1, legend('Measured (shifted)', 'NLS', 'Location', 'northeast'); end
-end
-xlabel(Tlbl);
+plotEnvelopes(name,R,S.probeNums,S.X,'on');
 
 % what the moving frame does: measured envelopes in lab time vs in T
 figure('Name', [name ': lab frame vs moving frame'], 'Position', [100 100 1100 600]);

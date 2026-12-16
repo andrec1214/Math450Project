@@ -8,10 +8,13 @@ envelope A(X, T), compared with wave tank measurements. The assignment is in
 
 [Read the experimental analysis](results/README.md) or open a figure directly.
 
-| Dataset | Error, lag, energy and spectrum | Downstream timing validation | CSV tables |
-|---|---|---|---|
-| VA1 | [Overview](results/VA1_001/VA1_001_analysis.png) | [Validation](results/VA1_001/VA1_001_validation.png) | [VA1 folder](results/VA1_001/) |
-| G1 | [Overview](results/G1/G1_analysis.png) | [Validation](results/G1/G1_validation.png) | [G1 folder](results/G1/) |
+| Dataset | Moving-frame envelopes | Energy and spectrum | Timing validation | Tables |
+|---|---|---|---|---|
+| VA1 | [Probes 9 and 1](figures/VA1/VA1_nls_vs_measured.png) | [Analysis](figures/VA1/VA1_analysis.png) | [Timing](figures/VA1/VA1_timing.png) | [CSVs](results/VA1_001/) |
+| G1 | [Probes 9 and 1](figures/G1/G1_nls_vs_measured.png) | [Analysis](figures/G1/G1_analysis.png) | [Timing](figures/G1/G1_timing.png) | [CSVs](results/G1/) |
+
+The envelope figures use the timing correction estimated from probes 20–11.
+The NLS equation and physical probe positions are unchanged.
 
 The [test case writeup](TEST_CASE.pdf) covers the prescribed modulations.
 The original standalone scripts are in Git commit `493098b`. Use
@@ -35,7 +38,7 @@ without changing the current files.
 ## How to run
 
 Run **`analyze_experiments`** in MATLAB from the repository root to regenerate
-the CSVs and summary figures for both datasets. No MAT files or edits are needed.
+the CSVs and experimental figures for both datasets. No MAT files or edits are needed.
 See the [analysis and validation results](results/README.md).
 
 For the interactive figures and theoretical test case follow these steps.
@@ -66,37 +69,15 @@ probe 10). This is an optional sensitivity test. The reported analysis keeps the
   oscillates (it flips and returns to its starting shape by ~100 m). Run to
   100 m so the difference is visible; the PDF's 20 m range is marked.
   E is conserved to ~1e-14.
-- **Experiment**. Mean relative RMS errors across probes 20 through 1, excluding 10.
-  Each aligned score uses a separate fitted lag per model and probe.
+- **Experiment**. With a timing fit from probes 20–11, the mean relative RMS
+  error across probes 9–1 is 49.69% for VA1 and 55.25% for G1.
+  See [validation](results/README.md) for details and limitations.
 
-  | Dataset | NLS | Linear | Transport | Aligned NLS | Aligned linear | Aligned transport |
-  |---|---:|---:|---:|---:|---:|---:|
-  | VA1 | 49.51% | 39.19% | 42.66% | 21.39% | 32.93% | 26.74% |
-  | G1 | 54.40% | 43.46% | 48.67% | 41.34% | 35.87% | 37.97% |
+## Figures
 
-  Linear propagation has the smallest unadjusted error in both records.
-  NLS best reproduces the aligned VA1 envelope. A separate upstream timing
-  fit reduces downstream error in both experiments. See [validation](results/README.md)
-  for the probe split, window sensitivity and limitations.
-
-## Earlier figures
-
-The original plots are grouped under [VA1](figures/VA1/) and [G1](figures/G1/).
-[Exploratory figures](figures/exploratory/) cover uniform spacing and finite
-depth. The three [test case plots](figures/) remain at their original paths
-for the LaTeX source. The batch analysis writes all new outputs to `results/`.
-
-| Figure | Shows |
-|---|---|
-| `<data>_waterfall.png` | Stacked time series of all probes |
-| `<data>_probe21_envelope.png` | Probe 21 signal with both envelopes (initial condition) |
-| `<data>_nls_vs_measured.png` | NLS, linear (q = 0) and measured \|A\| at probes 21, 16, 11, 5, 1, in the moving frame T = t − x/c_g |
-| `<data>_nls_vs_measured_uniform.png` | Same, with uniform 1.2 m probe spacing |
-| `<data>_nls_vs_measured_shifted.png` | Same, with each probe's data shifted by its best-fit lag (shape-only comparison; the lag is fitted) |
-| `<data>_moving_frame.png` | Measured envelopes vs lab time t and vs moving-frame T, showing what the frame shift does |
-| `test_depth_0.6m.png` | Reference only (not made by the scripts): VA1, NLS vs measured with h = 0.6 m (finite-depth c_g and p, deep-water q) and uniform 1.2 m spacing. No fitting |
-| `test_depth_lag.png` | Reference only (not made by the scripts): lag of the data vs X for deep water and h = 1.0, 0.7, 0.6, 0.5, 0.4 m, both probe spacings. Finite-depth c_g and p, deep-water q. Lag is flat at h ≈ 0.6 m (VA1) and 0.5 m (G1) with uniform spacing |
-| `<data>_E_conservation.png` | Relative change in E during the experimental run |
-| `test_case_peak_E.png` | Test case (Benjamin–Feir instability): peak amplitude vs X and relative change in E for Ω = 1 and 1.2 |
-| `test_case_A_vs_T.png` | Test case: \|A\| vs T at X = 0, 20, 50, 100 m for Ω = 1 and 1.2 |
-| `test_case_linear_check.png` | Linear check (q = 0): numerical vs exact solution, and the error vs X |
+The batch script updates the envelope, timing, energy/spectrum and waterfall
+plots in [VA1](figures/VA1/) and [G1](figures/G1/). Each waterfall uses one
+shared axis with vertical offsets. The probe 21, moving-frame and numerical
+conservation plots are supporting figures. The [test case plots](figures/)
+remain at their original paths for LaTeX. Earlier layouts and exploratory
+depth and spacing plots are available in Git commit `82598a5`.
